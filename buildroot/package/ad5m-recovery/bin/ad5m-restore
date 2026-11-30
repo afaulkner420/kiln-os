@@ -1,0 +1,18 @@
+#!/bin/sh
+# AD5M recovery: restore partitions from a USB stick backup.
+set -e
+L=/usr/lib/ad5m-recovery
+. $L/recovery.sh
+DATA=${AD5M_DATA:-/data}
+USB=$DATA/ad5x/update
+BACKUP_DIR=$(ls -td "$USB"/backup-* 2>/dev/null | head -1)
+[ -n "$BACKUP_DIR" ] || { echo "no backup found"; exit 1; }
+echo "Restoring from $BACKUP_DIR"
+for img in "$BACKUP_DIR"/*.img; do
+	[ -f "$img" ] || continue
+	p=$(basename "$img" .img)
+	dev=$(rc_part $p 2>/dev/null) || { echo "  $p: no partition"; continue; }
+	echo "  $p <- $img ($dev)"
+	dd if="$img" of="$dev" bs=1M 2>/dev/null
+done
+echo "Restore complete"

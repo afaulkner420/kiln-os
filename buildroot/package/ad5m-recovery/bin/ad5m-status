@@ -1,0 +1,18 @@
+#!/bin/sh
+# AD5M recovery: status of the recovery OS and main OS slots.
+. /usr/lib/ad5m-recovery/recovery.sh
+echo "AD5M Recovery OS"
+echo "Slot: $(rc_slot)"
+echo "Root: $(rc_root)"
+echo "Boot flag: $(rc_read_flag)"
+echo ""
+for p in $RC_PARTS; do
+	dev=$(rc_part $p 2>/dev/null) || continue
+	echo "$p: $dev ($(rc_part_bytes $p) bytes)"
+done
+echo ""
+echo "Holds:"
+for p in rootfs kernel rootfs2; do
+	h=$(rc_slot_holds $p 2>/dev/null)
+	echo "  $p: $h"
+done

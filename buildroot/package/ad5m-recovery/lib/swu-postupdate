@@ -1,0 +1,5 @@
+#!/bin/sh
+# SWUpdate post-update command for AD5M recovery OS.
+echo "$(date) postupdate: rebooting" >> /run/ad5x/swupdate.log
+( sleep 2; sync; reboot ) >/dev/null 2>&1 &
+exit 0

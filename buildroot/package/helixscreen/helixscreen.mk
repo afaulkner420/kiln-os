@@ -8,7 +8,7 @@
 # current). Git with submodules: LVGL, libhv, spdlog/fmt, libnl,
 # wpa_supplicant's client, Lua, helix-xml etc. are vendored there.
 HELIXSCREEN_VERSION = v1.2.0-alpha.1
-HELIXSCREEN_COMMIT = f8c0c57687429f73c10b5f0a74297c10739febdc
+HELIXSCREEN_COMMIT = d2715a97d7d31670ec6e88e758a04fce29e65c9e
 HELIXSCREEN_SITE = https://github.com/prestonbrown/helixscreen.git
 HELIXSCREEN_SITE_METHOD = git
 HELIXSCREEN_GIT_SUBMODULES = YES

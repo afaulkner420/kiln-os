@@ -1,0 +1,25 @@
+#!/bin/sh
+# AD5M recovery: USB stick mount/unmount helper.
+set -e
+DATA=${AD5M_DATA:-/data}
+USB_DIR=$DATA/ad5x/usb
+case "${1:-mount}" in
+mount)
+	DEV=$2
+	[ -n "$DEV" ] || { echo "usage: ad5m-usb mount <device>"; exit 1; }
+	MOUNT="$USB_DIR/$(basename $DEV)"
+	mkdir -p "$MOUNT"
+	mount "$DEV" "$MOUNT" 2>/dev/null || { echo "mount failed"; exit 1; }
+	echo "mounted $DEV at $MOUNT"
+	;;
+umount)
+	MOUNT=$2
+	[ -n "$MOUNT" ] || { echo "usage: ad5m-usb umount <mountpoint>"; exit 1; }
+	umount "$MOUNT" 2>/dev/null || { echo "umount failed"; exit 1; }
+	rmdir "$MOUNT" 2>/dev/null || true
+	echo "unmounted $MOUNT"
+	;;
+list)
+	ls -1 "$USB_DIR" 2>/dev/null || echo "no USB sticks mounted"
+	;;
+esac

@@ -1,0 +1,8 @@
+# Persistent storage rules for AD5M recovery OS.
+# Maps MMC partitions by GPT name.
+ACTION=="add", KERNEL=="mmcblk0*", ENV{DEVTYPE}=="partition", ENV{PARTNAME}=="kernel", SYMLINK+="disk/by-partlabel/kernel"
+ACTION=="add", KERNEL=="mmcblk0*", ENV{DEVTYPE}=="partition", ENV{PARTNAME}=="rootfs", SYMLINK+="disk/by-partlabel/rootfs"
+ACTION=="add", KERNEL=="mmcblk0*", ENV{DEVTYPE}=="partition", ENV{PARTNAME}=="boot", SYMLINK+="disk/by-partlabel/boot"
+ACTION=="add", KERNEL=="mmcblk0*", ENV{DEVTYPE}=="partition", ENV{PARTNAME}=="rootfs2", SYMLINK+="disk/by-partlabel/rootfs2"
+ACTION=="add", KERNEL=="mmcblk0*", ENV{DEVTYPE}=="partition", ENV{PARTNAME}=="dsp0", SYMLINK+="disk/by-partlabel/dsp0"
+ACTION=="add", KERNEL=="mmcblk0*", ENV{DEVTYPE}=="partition", ENV{PARTNAME}=="data", SYMLINK+="disk/by-partlabel/data"

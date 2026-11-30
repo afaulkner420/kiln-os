@@ -1,0 +1,11 @@
+#!/bin/sh
+# AD5M recovery: signal that recovery OS is ready.
+set -e
+case "$1" in
+start)
+	mkdir -p /run/ad5x
+	echo "ad5m-recovery-ready" > /run/ad5x/recovery-ready
+	echo "recovery: OS ready"
+	;;
+esac
+exit 0

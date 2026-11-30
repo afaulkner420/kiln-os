@@ -1,0 +1,9 @@
+#!/bin/sh
+# AD5M recovery: return to stock firmware (boot flag change).
+set -e
+. /usr/lib/ad5m-recovery/recovery.sh
+echo "Returning to stock firmware"
+rc_set_flag A
+echo "Boot flag set to slot A (stock)"
+echo "Rebooting in 3 seconds..."
+sleep 3

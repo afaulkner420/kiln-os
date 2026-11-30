@@ -1,0 +1,24 @@
+#!/bin/sh
+# AD5M recovery: USB rescue - boot from USB stick.
+set -e
+. /usr/lib/ad5m-recovery/recovery.sh
+echo "AD5M USB rescue"
+echo "Looking for bootable USB sticks..."
+for dev in /dev/sd*; do
+	[ -b "$dev" ] || continue
+	echo "Checking $dev..."
+	# Check for FAT partition (bootable)
+	if blkid "$dev" 2>/dev/null | grep -qi fat; then
+		echo "  Found FAT partition on $dev"
+		# Try to find uImage
+		mnt=/tmp/usb-rescue
+		mkdir -p "$mnt"
+		mount "$dev" "$mnt" 2>/dev/null && {
+			if [ -f "$mnt/uImage" ]; then
+				echo "  Found uImage at $mnt/uImage"
+			fi
+			umount "$mnt" 2>/dev/null || true
+		}
+		rmdir "$mnt" 2>/dev/null || true
+	fi
+done

@@ -1,0 +1,40 @@
+#!/bin/sh
+# The board for AD5M recovery: heartbeat, display, backlight.
+# AD5M uses Allwinner sun8iw20 (Cortex-A7), different from AD5X's Ingenic.
+# Stock kernel 5.4.61, framebuffer at /dev/fb0, 800x480.
+# Test overrides: AD5M_LIB, AD5M_SYS, AD5M_DEV, AD5M_SHARE, AD5M_DATA.
+LIB=${AD5M_LIB:-/usr/lib/ad5m}
+SYS=${AD5M_SYS:-/sys}
+DEV=${AD5M_DEV:-/dev}
+SHARE=${AD5M_SHARE:-/usr/share/ad5m}
+DATA=${AD5M_DATA:-/data}
+KERNEL=stock
+[ -f $LIB/kernel.sh ] && . $LIB/kernel.sh
+
+case "$1" in
+start)
+	if [ $KERNEL = own ]; then
+		echo 0 > $SYS/class/graphics/fbcon/cursor_blink 2>/dev/null
+		raw=$SHARE/recovery-logo-32.raw.gz
+		if [ -e $DEV/fb0 ] && [ -f $raw ]; then
+			zcat $raw > $DEV/fb0 2>/dev/null
+			echo 0,0 > $SYS/class/graphics/fb0/pan 2>/dev/null
+		fi
+		for b in $SYS/class/backlight/*; do
+			[ -e $b/bl_power ] && echo 0 > $b/bl_power 2>/dev/null
+			[ -e $b/brightness ] && cat $b/max_brightness > $b/brightness 2>/dev/null
+		done
+		exit 0
+	fi
+	# Stock kernel: use vendor board tools if available
+	if [ -e /dev/fb0 ]; then
+		echo "board: display /dev/fb0 found"
+		logo=/usr/share/ad5m/recovery-logo.jpg
+		[ -f /data/ad5x/recovery/logo.jpg ] && logo=/data/ad5x/recovery/logo.jpg
+		if [ -f $logo ]; then
+			echo "board: logo $logo"
+		fi
+	fi
+	;;
+esac
+exit 0

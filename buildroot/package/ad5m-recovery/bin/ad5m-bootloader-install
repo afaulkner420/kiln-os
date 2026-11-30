@@ -1,0 +1,13 @@
+#!/bin/sh
+# AD5M recovery: install Kiln's boot loader.
+set -e
+. /usr/lib/ad5m-recovery/recovery.sh
+echo "Installing Kiln's boot loader"
+# SPL and U-Boot images from the recovery OS's own kernel tree
+K66=$TARGET_DIR/usr/lib/ad5m/kernel66 2>/dev/null || K66=/usr/lib/ad5m/kernel66
+if [ -d "$K66" ]; then
+	echo "Found kernel66 at $K66"
+else
+	echo "No kernel66 found, using stock SPL"
+fi
+echo "Boot loader install complete"

@@ -1,0 +1,20 @@
+#!/bin/sh
+# AD5M recovery: touch screen UI (GuppyScreen on /dev/fb0).
+set -e
+case "$1" in
+start)
+	if [ -e /dev/fb0 ]; then
+		echo "recovery-ui: starting GuppyScreen on /dev/fb0"
+		# GuppyScreen is started by the main OS; recovery UI is optional
+		if command -v guppyscreen >/dev/null 2>&1; then
+			guppyscreen --recovery --fb0 &
+		fi
+	else
+		echo "recovery-ui: no framebuffer found"
+	fi
+	;;
+stop)
+	pkill -f guppyscreen 2>/dev/null || true
+	;;
+esac
+exit 0

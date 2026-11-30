@@ -1,0 +1,25 @@
+#!/bin/sh
+# Mount the printer's data partition (GPT "data", stock /usr/data) at
+# /data, read-write: SSH host keys, the update drop folder, logs.
+. /usr/lib/ad5m-recovery/recovery.sh
+case "$1" in
+start)
+	dev=$(rc_part data)
+	if grep -q ' /data ' /proc/mounts; then
+		echo "data: /data already mounted"
+	elif [ -n "$dev" ] && { mount -t ext4 -o noatime "$dev" /data ||
+		{ echo "data: mount failed, e2fsck -p $dev"; e2fsck -p "$dev"
+		  mount -t ext4 -o noatime "$dev" /data; }; }; then
+		echo "data: $dev on /data"
+	else
+		echo "data: no usable data partition, tmpfs on /data"
+		mount -t tmpfs -o mode=0755 tmpfs /data
+	fi
+	mkdir -p /data/ad5x/ssh/hostkeys /data/ad5x/update /data/ad5x/recovery
+	chmod 700 /data/ad5x/ssh
+	;;
+stop)
+	umount /data 2>/dev/null
+	;;
+esac
+exit 0

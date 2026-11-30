@@ -1,0 +1,30 @@
+#!/bin/sh
+# Turn a .zip update into a .swu for SWUpdate on AD5M recovery OS.
+set -e
+[ $# -eq 2 ] || { sed -n '2,8p' "$0" >&2; exit 2; }
+ZIP=$1 OUT=$2
+L=/usr/lib/ad5m-recovery
+W=${AD5M_DATA:-/data}/ad5x/update/.work
+die() { echo "zip-to-swu: FAILED $*"; rm -rf "$W"; exit 1; }
+[ "$(head -c 4 "$ZIP" | od -An -t x1 | tr -d ' \n')" = 504b0304 ] || die "$ZIP is not a zip file"
+rm -rf "$W"; mkdir -p "$W"
+unzip -q -o "$ZIP" -d "$W" || die "unzip"
+[ -f "$W/rootfs.squashfs" ] || die "no rootfs.squashfs in the zip"
+[ -f "$W/SHA256SUMS" ] || die "no SHA256SUMS in the zip"
+( cd "$W" && sha256sum -c SHA256SUMS >/dev/null ) || die "SHA256SUMS check"
+grep -q ' rootfs.squashfs$' "$W/SHA256SUMS" || die "SHA256SUMS doesn't list rootfs.squashfs"
+[ "$(head -c 4 "$W/rootfs.squashfs")" = hsqs ] || die "rootfs.squashfs is not a squashfs image"
+VER=$(sed -n 's/.*version \(.*\)/\1/p' "$W/version.txt" 2>/dev/null | head -1)
+[ -n "$VER" ] || VER=zip-$(sha256sum "$W/rootfs.squashfs" | cut -c1-8)
+cp $L/ad5m-slot-b.sh "$W/ad5m-slot-b.sh"
+FILES="sw-description ad5m-slot-b.sh"
+if [ -f "$W/kernel.uimage" ]; then
+	grep -q ' kernel.uimage$' "$W/SHA256SUMS" || die "SHA256SUMS doesn't list kernel.uimage"
+	sh $L/mk-sw-description.sh "$VER" "$W/rootfs.squashfs" "$W/ad5m-slot-b.sh" "$W/kernel.uimage" > "$W/sw-description"
+	FILES="$FILES kernel.uimage"
+else
+	sh $L/mk-sw-description.sh "$VER" "$W/rootfs.squashfs" "$W/ad5m-slot-b.sh" > "$W/sw-description"
+fi
+FILES="$FILES sw-description"
+( cd "$W" && zip -q "$OUT" $FILES ) || die "zip"
+echo "zip-to-swu: $OUT ($VER)"

@@ -1,0 +1,17 @@
+#!/bin/sh
+# AD5M recovery: backup partitions to a USB stick.
+set -e
+L=/usr/lib/ad5m-recovery
+. $L/recovery.sh
+DATA=${AD5M_DATA:-/data}
+USB=$DATA/ad5x/update
+[ -d "$USB" ] || mkdir -p "$USB"
+BACKUP_DIR="$USB/backup-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$BACKUP_DIR"
+echo "Backing up to $BACKUP_DIR"
+for p in $RC_PARTS; do
+	dev=$(rc_part $p 2>/dev/null) || continue
+	echo "  $p -> $BACKUP_DIR/$p.img"
+	dd if="$dev" of="$BACKUP_DIR/$p.img" bs=1M 2>/dev/null
+done
+echo "Backup complete: $BACKUP_DIR"

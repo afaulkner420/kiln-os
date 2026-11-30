@@ -1,0 +1,11 @@
+#!/bin/sh
+# AD5M recovery: auto-update installer at boot.
+set -e
+. /usr/lib/ad5m-recovery/recovery.sh
+AUTO=$AD5X_AUTO_INSTALL
+[ -f "$AUTO" ] || exit 0
+SWU=$(sed -n 's/^file=//p' "$AUTO" 2>/dev/null)
+[ -f "$SWU" ] || exit 0
+echo "recovery-auto: installing $SWU"
+/usr/bin/swupdate -v -s "$SWU" -p /usr/lib/ad5m-recovery/swu-postupdate 2>/dev/null
+echo "recovery-auto: install complete"

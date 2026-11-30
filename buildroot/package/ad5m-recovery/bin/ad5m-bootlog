@@ -1,0 +1,9 @@
+#!/bin/sh
+# AD5M recovery: boot log viewer.
+set -e
+LOG=/run/ad5x/boot.log
+if [ -f "$LOG" ]; then
+	cat "$LOG"
+else
+	echo "No boot log available"
+fi

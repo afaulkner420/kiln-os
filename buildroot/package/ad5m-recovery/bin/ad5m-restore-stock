@@ -1,0 +1,16 @@
+#!/bin/sh
+# AD5M recovery: restore stock firmware from USB.
+set -e
+DATA=${AD5M_DATA:-/data}
+USB=$DATA/ad5x/update
+STOCK_DIR=$(ls -td "$USB"/stock-* 2>/dev/null | head -1)
+[ -n "$STOCK_DIR" ] || { echo "no stock firmware found"; exit 1; }
+echo "Restoring stock from $STOCK_DIR"
+for img in "$STOCK_DIR"/*.img; do
+	[ -f "$img" ] || continue
+	p=$(basename "$img" .img)
+	dev=$(rc_part $p 2>/dev/null) || { echo "  $p: no partition"; continue; }
+	echo "  $p <- $img"
+	dd if="$img" of="$dev" bs=1M 2>/dev/null
+done
+echo "Stock restore complete"

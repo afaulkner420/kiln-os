@@ -1,0 +1,26 @@
+#!/bin/sh
+# Recovery OS, first script: note why we are here and publish the
+# partitions by GPT name.
+# - The boot flag is NOT changed: it already points at this slot (A).
+# - /dev/disk/by-partlabel/<GPT name> links (udev makes none here: see
+#   etc/udev/rules.d/60-persistent-storage.rules)
+set /usr/lib/ad5m-recovery/recovery.sh
+case "$1" in
+start)
+	mkdir -p "$AD5X_RUN"
+	rc_read_flag > "$AD5X_RUN/flag-at-boot"
+	slot=$(rc_slot)
+	echo "recovery: running slot ${slot:-?} ($(rc_root)), boot flag '$(cat "$AD5X_RUN/flag-at-boot")'"
+	mkdir -p "$AD5X_DEV/disk/by-partlabel"
+	for n in $RC_PARTS; do
+		dev=$(rc_part $n) || continue
+		if ! rc_spl_ok $n; then
+			echo "recovery: GPT entry $n differs from the SPL table; no link"
+			continue
+		fi
+		case "$n:$slot" in rootfs2:B|kernel2:B) continue ;; esac
+		ln -sfn "../../${dev##*/}" "$AD5X_DEV/disk/by-partlabel/$n"
+	done
+	;;
+esac
+exit 0

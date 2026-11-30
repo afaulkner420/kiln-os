@@ -1,0 +1,21 @@
+#!/bin/sh
+# AD5M recovery OS: apply a .swu update from USB or /data.
+set -e
+L=/usr/lib/ad5m-recovery
+DATA=${AD5M_DATA:-/data}
+case "${1:-}" in
+apply)
+	shift
+	;;
+*)
+	echo "usage: ad5m-swu-apply apply <file.swu>"
+	exit 1
+	;;
+esac
+SWU=$1
+[ -f "$SWU" ] || { echo "no such file: $SWU"; exit 1; }
+tmp=$($L/recovery.sh rc_swu_tmpdir swupdate-apply.$$ 2>/dev/null || echo /tmp)
+mkdir -p "$tmp"
+echo "$(date) swu-apply: installing $SWU into $tmp" >> /run/ad5x/swupdate.log
+/usr/bin/swupdate -v -s "$SWU" -p $L/swu-postupdate -w "-r /var/www/swupdate -p 8080" -t "$tmp"
+echo "$(date) swu-apply: done" >> /run/ad5x/swupdate.log

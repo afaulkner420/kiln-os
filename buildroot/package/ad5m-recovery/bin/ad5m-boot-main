@@ -1,0 +1,9 @@
+#!/bin/sh
+# AD5M recovery: boot the main OS (slot B).
+set -e
+. /usr/lib/ad5m-recovery/recovery.sh
+echo "Booting main OS (slot B)"
+rc_set_flag B
+echo "Rebooting..."
+sync
+reboot

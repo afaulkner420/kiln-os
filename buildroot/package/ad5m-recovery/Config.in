@@ -1,0 +1,20 @@
+config BR2_PACKAGE_AD5M_RECOVERY
+	bool "ad5m-recovery"
+	depends on BR2_PACKAGE_SWUPDATE
+	depends on BR2_PACKAGE_MBEDTLS
+	help
+	  Flashforge Adventurer 5M recovery OS tools and init scripts:
+	  slot management, SWUpdate integration, USB rescue, and the
+	  recovery UI. Built from the AD5X recovery package with AD5M
+	  partition table overrides.
+
+if BR2_PACKAGE_AD5M_RECOVERY
+
+config BR2_PACKAGE_AD5M_RECOVERY_UI
+	bool "recovery touch UI"
+	depends on BR2_PACKAGE_GUPPYSCREEN
+	help
+	  Touch screen UI for the recovery OS (installing updates,
+	  backup/restore, boot log). Uses GuppyScreen on /dev/fb0.
+
+endif
